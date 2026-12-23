@@ -73,7 +73,7 @@ EOF
 t_no_args_prints_help() {
   run_ms
   assert_eq "$RC" 0 "exit code"
-  assert_contains "$OUT" "makestorage v1.0.0"
+  assert_contains "$OUT" "makestorage v1.0.2"
   assert_contains "$OUT" "Commands"
 }
 t_help_command_exits_zero() {
