@@ -121,7 +121,9 @@ list_build_targets() {
   local r b
   for r in "${ROOTS[@]}"; do
     [ -d "$r" ] || continue
-    find "$r" -path "*/build" -type d 2>/dev/null | while IFS= read -r b; do
+    # prune node_modules/.git: a package's build/ (node-gyp native addon) is not project output
+    find "$r" \( -name node_modules -o -name .git \) -prune -o -path "*/build" -type d -print 2>/dev/null \
+      | while IFS= read -r b; do
       # a build/ with git-tracked files is source, not output — leave it alone
       [ -n "$(git -C "$b" ls-files 2>/dev/null | head -n 1)" ] && continue
       # everything under build/ except the outputs dir
