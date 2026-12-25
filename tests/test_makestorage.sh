@@ -446,6 +446,17 @@ t_clean_keeps_build_dir_inside_node_modules() {
   run_ms clean --yes --root "$T/proj"
   assert_exists "$T/proj/app/node_modules/addon/build/Release"
 }
+t_setup_quotes_root_with_special_chars() {
+  # a root holding & " $ broke the plist XML and the bash -c command line.
+  local d="$T/a&b \"c\" \$HOME"
+  mkdir -p "$d"
+  run_ms setup --root "$d"
+  local p="$T/home/$PLIST_REL"
+  plutil -lint "$p" >/dev/null 2>&1 || fail "plist not valid XML"
+  local cmd; cmd="$(plutil -extract ProgramArguments.2 raw -o - "$p")"
+  eval "set -- $cmd"
+  assert_eq "$5" "$d" "root round-trips through bash -c"
+}
 
 # ═══════════════ runner ═══════════════
 pass=0; failed=0; known=0; unexpected=0

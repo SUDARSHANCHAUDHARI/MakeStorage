@@ -274,8 +274,11 @@ EOF
 cmd_setup() {
   resolve_roots
   local self; self="$(cd "$(dirname "$0")" && pwd)/$(basename "$0")"
+  # double-quote for bash -c (escape \ " $ `), then XML-escape for the plist
+  dq() { local s=${1//\\/\\\\}; s=${s//\"/\\\"}; s=${s//\$/\\\$}; s=${s//\`/\\\`}; printf '"%s"' "$s"; }
   local args="clean --yes"
-  local r; for r in "${ROOTS[@]}"; do args+=" --root \"$r\""; done
+  local r; for r in "${ROOTS[@]}"; do args+=" --root $(dq "$r")"; done
+  local cmd; cmd="$(printf '%s %s' "$(dq "$self")" "$args" | sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g')"
 
   mkdir -p "$(dirname "$PLIST")"
   cat > "$PLIST" <<EOF
@@ -288,7 +291,7 @@ cmd_setup() {
   <array>
     <string>/bin/bash</string>
     <string>-c</string>
-    <string>$self $args</string>
+    <string>$cmd</string>
   </array>
   <key>StartCalendarInterval</key>
   <dict>
