@@ -440,6 +440,12 @@ t_non_git_folder_node_modules_not_treated_as_idle() {
   run_ms clean --yes --root "$T/proj"
   assert_exists "$T/proj/scratch/node_modules/p"
 }
+t_clean_keeps_build_dir_inside_node_modules() {
+  # find descended into node_modules: a native addon's build/Release was deleted from an active repo.
+  mkdir -p "$T/proj/app/node_modules/addon/build/Release"
+  run_ms clean --yes --root "$T/proj"
+  assert_exists "$T/proj/app/node_modules/addon/build/Release"
+}
 
 # ═══════════════ runner ═══════════════
 pass=0; failed=0; known=0; unexpected=0
